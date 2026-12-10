@@ -359,6 +359,18 @@ lib.callback.register('mri_Qadmin:server:GetVehicleByPlate', function(src, plate
     return { model = row.vehicle, mods = ok and type(mods) == 'table' and mods or {} }
 end)
 
+-- Key scripts check the plate on the server, which sees the client's plate change a moment later.
+lib.callback.register('mri_Qadmin:server:WaitVehiclePlate', function(src, netId, plate)
+    if not CheckPerms(src, 'qadmin.action.spawn_vehicle') then return false end
+    if type(netId) ~= 'number' or type(plate) ~= 'string' then return false end
+    local veh = NetworkGetEntityFromNetworkId(netId)
+    if veh == 0 then return false end
+    local wanted = (plate:gsub('%s', ''):upper())
+    return pcall(lib.waitFor, function()
+        if DoesEntityExist(veh) and (GetVehicleNumberPlateText(veh):gsub('%s', ''):upper()) == wanted then return true end
+    end, nil, 3000)
+end)
+
 -- Fix Vehicle for player
 RegisterNetEvent('mri_Qadmin:server:FixVehFor', function(_, selectedData)
     -- Consertar o veículo DE OUTRO jogador tem nó próprio (qadmin.action.fix_vehicle_for,

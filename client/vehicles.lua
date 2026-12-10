@@ -54,7 +54,9 @@ local function SpawnAdminVehicle(model, mods, plate)
             exports[Config.Fuel]:SetFuel(veh, 100.0)
         end
 
-        TriggerEvent("vehiclekeys:client:SetOwner", QBCore.Functions.GetPlate(veh))
+        local keyPlate = QBCore.Functions.GetPlate(veh)
+        lib.callback.await('mri_Qadmin:server:WaitVehiclePlate', false, netId, keyPlate)
+        TriggerEvent("vehiclekeys:client:SetOwner", keyPlate)
     end, model, spawnAt, true)
 end
 
