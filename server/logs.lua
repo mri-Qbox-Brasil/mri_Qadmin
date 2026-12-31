@@ -809,7 +809,7 @@ RegisterNetEvent('qb-log:server:CreateLog', function(name, title, color, message
     -- (1) atribui ao source real (server-side = 0 = system; client = jogador),
     --     impedindo falsificação de logs "system";
     -- (2) rate-limit apenas para clients (src > 0) como backstop de spam/DoS.
-    local src = source
+    local src = tonumber(source) or 0 -- a server-side TriggerEvent has '' as source
     if src > 0 and not RateLimit(src, 'qb_log_create', 100) then return end
 
     local resource = NormalizeLogText(name) or 'qb-log'
